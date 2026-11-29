@@ -1,12 +1,14 @@
 /*
- * The dock is the full-width strip the bar hangs in, and it paints NOTHING and
- * has no padding: a sticky element still occupies its space in the flow, so
- * every pixel of dock height would be a band of page above the hero's ground.
- * The bar's own height is still in the flow; the hero cancels it with a
- * negative top margin so its ground runs from y=0, behind the bar.
+ * The dock is the full-width strip the bar hangs in, inside the engine's fixed
+ * AppShell.Header, and it paints NOTHING and has no padding. The page starts
+ * under the header: AppShell.Main is padded by the header's height, which
+ * app/global.css sets to the bar's (`--vic-bar-height`), and the hero cancels
+ * that padding with a negative top margin, so its ground runs from y=0,
+ * behind the bar.
  *
  * It takes no pointer events either -- only the bar does -- or it would
- * swallow clicks across the whole top of the page.
+ * swallow clicks across the whole top of the page (the header around it takes
+ * none either, app/global.css).
  */
 .dock {
   position: sticky;

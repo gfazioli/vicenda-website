@@ -1,8 +1,8 @@
 /*
  * The hero's ground is the app's night (`Hero.tsx` says where each value comes
- * from). It starts at y=0, behind the product bar: the bar's dock is sticky
- * and still takes its height in the flow, so the hero takes it back with a
- * negative margin and pads it in again.
+ * from). It starts at y=0, behind the product bar: the page starts under the
+ * engine's fixed header (AppShell.Main is padded by the bar's height), so the
+ * hero takes that height back with a negative margin and pads it in again.
  *
  * The layers, top first: a feather into the page's own navy at the foot, so
  * the hero ends in no line; the two cobalt lights, each fading linearly to
