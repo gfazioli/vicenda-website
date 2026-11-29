@@ -3,28 +3,40 @@
 // `node scripts/mantine-css.mjs --write`, which says how they are found.
 import '@/theme/mantine.css';
 // !! The order of these imports is important !!
+// The docs engine's code blocks (CodeHighlight) and search (Spotlight).
+import '@mantine/code-highlight/styles.css';
+import '@mantine/spotlight/styles.css';
 import '@gfazioli/mantine-text-animate/styles.css';
 import '@gfazioli/mantine-scene/styles.css';
 // Mantine theme overrides and the --vic-* tokens (body background, springs)
 import '@/theme/global.css';
+// The site's rules over the engine's shell, in the same render-blocking request
+// as the theme: imported last, after the components, it is a request of its own.
+import './global.css';
 
+import type { Viewport } from 'next';
 import { EB_Garamond } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/react';
-import { Layout } from 'nextra-theme-docs';
-import { Head } from 'nextra/components';
-import { getPageMap } from 'nextra/page-map';
 import { ColorSchemeScript, mantineHtmlProps, MantineProvider } from '@mantine/core';
 // !! End of important imports !!
 
-import { MantineFooter, MenuBarHeader } from '@/components';
+import { MantineFooter } from '@/components';
 import { NewsletterModal } from '@/components/NewsletterSignup/NewsletterModal';
+import { DocsSearch } from '@/components/shell/DocsSearch/DocsSearch';
+import { SiteShell } from '@/components/shell/SiteShell/SiteShell';
 import { WebsiteJsonLd } from '@/components/StructuredData/StructuredData';
 import config from '@/config';
+import { getDocs } from '@/lib/docs/content';
+import { SIDEBAR_COLLAPSED_SCRIPT } from '@/lib/docs/sidebar';
+import { getTopNav } from '@/lib/docs/top-nav';
 import { theme } from '../theme';
 
-import './global.css';
-
 export const metadata = config.metadata;
+
+// The page's own ground (--vic-ground, dark-9 in theme.ts), which tints the
+// browser's own chrome on a phone. Nextra wrote its defaults here, a light
+// one for a system in light mode included, on a site that is dark only.
+export const viewport: Viewport = { themeColor: '#09112F' };
 
 /**
  * The display face, and the one deliberate borrowing on this site.
@@ -71,8 +83,10 @@ const displayItalic = EB_Garamond({
 });
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const pageMap = await getPageMap();
-  const { nextraLayout, head } = config;
+  const { tree } = await getDocs();
+  const { head } = config;
+  // One footer under every page, docs included, as on the Nextra site.
+  const footer = <MantineFooter year={new Date().getFullYear()} />;
 
   return (
     // `data-scroll-behavior`: the stylesheet makes <html> scroll smoothly (for
@@ -88,7 +102,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       className={`${display.variable} ${displayItalic.variable}`}
       {...mantineHtmlProps}
     >
-      <Head>
+      <head>
         {/*
           Forced, not defaulted: the site is dark only, with no switch (user,
           2026-09-23: keep the dark palette it has, drop the toggle).
@@ -108,27 +122,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           regression (and a Lighthouse flag). Let the default stand so
           users can zoom.
         */}
-      </Head>
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_COLLAPSED_SCRIPT }} />
+      </head>
       <body>
         <MantineProvider theme={theme} forceColorScheme="dark">
           {/*
-            `navbar` is OUR bar, on every page, as on lancetta.app. Nextra
-            renders whatever is in this slot in place of its own <Navbar>, so
-            the default header is gone rather than hidden, which is why
-            `MenuBarHeader` carries the search and the hamburger that bar did.
+            The header is OUR bar, on every page, as on lancetta.app: the
+            engine's SiteShell draws `components/MantineNavBar`, which is
+            Vicenda's menu bar (MenuBarHeader) with the search and the
+            sidebar's buttons in it.
           */}
-          <Layout
-            navbar={<MenuBarHeader />}
-            pageMap={pageMap}
-            docsRepositoryBase={nextraLayout.docsRepositoryBase}
-            footer={<MantineFooter year={new Date().getFullYear()} />}
-            sidebar={nextraLayout.sidebar}
-            // Nextra's dark theme, forced, with no switch in its sidebar.
-            darkMode={false}
-            nextThemes={{ defaultTheme: 'dark', forcedTheme: 'dark' }}
-          >
+          <SiteShell tree={tree} nav={getTopNav()} docsFooter={footer} siteFooter={footer}>
             {children}
-          </Layout>
+          </SiteShell>
+          <DocsSearch />
           <NewsletterModal />
         </MantineProvider>
         <WebsiteJsonLd />

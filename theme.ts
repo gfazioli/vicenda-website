@@ -89,8 +89,9 @@ export const theme = createTheme({
   /*
    * Every <Title> in the display face, light, as lancetta.app's theme does:
    * the hierarchy is carried by size and by the face, not by weight. A title
-   * that wants the text face says `ff="text"`. Nextra's docs headings are its
-   * own markup, not <Title>s, and keep their face.
+   * that wants the text face says `ff="text"`. The docs' headings are <Title>s
+   * too, on the docs engine, and app/global.css sets them back to the text face
+   * the Nextra site gave them.
    */
   headings: {
     fontFamily: "var(--font-display), Georgia, 'Times New Roman', serif",

@@ -1,128 +1,84 @@
-@import 'nextra-theme-docs/dist/style.css' layer(nextra);
-
-/**
- * Custom styles
- *
- * You can add your own custom styles here. This file will be imported after the theme styles.
- * This is a great place to add your own utility classes or override styles.
- *
- * In this case we're going to fix a glitch with the text size in the code blocks. 
+/*
+ * The site's own rules over the docs engine's shell (components/shell) and
+ * Mantine. Unlayered, after Mantine's CSS (app/layout.tsx imports this right
+ * after the theme's, in the same render-blocking request).
  */
-@layer overwrite {
-  /*
-   * ONE anchor offset for the whole site: the bar's height and a breath. Nextra
-   * sets `scroll-padding-top: var(--nextra-navbar-height)` for its headings;
-   * this replaces it, so the home page's sections no longer add a
-   * `scroll-margin-top` of their own on top (a page loaded on /#faq landed
-   * 104px down, a click on the bar's FAQ 56px).
-   */
-  html {
-    scroll-behavior: smooth;
-    scroll-padding-top: calc(var(--nextra-navbar-height) + 8px);
-  }
 
-  /*
-   * The product bar shows its menus from 75em and its hamburger below that,
-   * and the hamburger opens Nextra's mobile panel, which Nextra hides from
-   * 48rem up. Between the two the hamburger opened nothing (Codex on #46; a
-   * 20px default font widens the gap to 960–1500px), so the panel stays
-   * available until the menus take over. Closed, it is still translated off
-   * screen, so this shows nothing on its own.
-   */
-  @media (width >= 48rem) and (width < 75em) {
-    .nextra-mobile-nav {
-      display: flex;
-    }
-  }
-
-  /*
-   * The bar's height, in ONE place. Nextra lays its sidebar, its table of
-   * contents and every sticky heading out against `--nextra-navbar-height`,
-   * and the bar those offsets are measured from is now ours
-   * (`MenuBarHeader`), so the value is ours too; `--vic-bar-height` is the
-   * name the site's own components read it by.
-   */
-  :root {
-    --vic-bar-height: 48px;
-    --nextra-navbar-height: var(--vic-bar-height);
-    --x-color-nextra-bg: var(--mantine-color-gray-1);
-
-    &:where(.dark) {
-      --x-color-nextra-bg: var(--mantine-color-dark-9);
-    }
-  }
-
-  :where(.dark) {
-    --x-color-neutral-800: var(--mantine-color-dark-6);
-  }
-
-  .x\:text-sm {
-    font-size: var(--x-text-sm) !important;
-    line-height: var(--tw-leading, var(--x-text-sm--line-height)) !important;
-  }
-
-  .x\:bg-primary-100 {
-    background-color: var(--mantine-color-blue-6) !important;
-  }
-
-  .x\:text-primary-800 {
-    color: var(--mantine-color-white) !important;
-  }
-
-  /*
-   * The search box lives in the bar now, so its chrome follows the bar's: a
-   * 30px input in a 48px bar, on the bar's navy. Nextra's own input is 41px
-   * tall, which inside this bar reads as an input that has burst its
-   * container. Scoped to the bar: the same component renders in Nextra's
-   * mobile sidebar, where the page's own styles are right.
-   */
-  .vic-menubar .nextra-search {
-    color: rgb(255 255 255 / 92%);
-  }
-
-  .vic-menubar .nextra-search input {
-    height: 30px;
-    padding-block: 0;
-    border-color: rgb(255 255 255 / 14%);
-    border-radius: 8px;
-    background-color: rgb(255 255 255 / 7%);
-    color: #fff;
-    font-size: 13px;
-  }
-
-  .vic-menubar .nextra-search input::placeholder {
-    color: rgb(255 255 255 / 50%);
-  }
-
-  .vic-menubar .nextra-search kbd {
-    border-color: var(--vic-hair-16);
-    background-color: rgb(255 255 255 / 8%);
-    color: rgb(255 255 255 / 70%);
-  }
-
-  nav.nextra-toc {
-    li {
-      a.x\:text-primary-600 {
-        position: relative;
-        color: var(--mantine-color-blue-6) !important;
-      }
-
-      a.x\:text-primary-600::before {
-        content: '';
-        display: block;
-        width: 2px;
-        height: 100%;
-        background: var(--mantine-color-blue-6);
-        position: absolute;
-        left: -8px;
-        top: 0;
-        z-index: 10;
-      }
-    }
-  }
+/*
+ * ONE anchor offset for the home page and every page outside the docs: the
+ * bar's height and a breath, so the home page's sections add no
+ * `scroll-margin-top` of their own (a page loaded on /#faq landed 104px down,
+ * a click on the bar's FAQ 56px). Not on docs pages: the engine gives their
+ * headings a `scroll-margin-top` of its own, and the two would add up.
+ */
+html {
+  scroll-behavior: smooth;
 }
 
-@layer components, mantine, nextra, overwrite;
+html:not(:has([data-docs-article])) {
+  scroll-padding-top: calc(var(--vic-bar-height) + 8px);
+}
+
+/*
+ * The bar's height, in ONE place: `--vic-bar-height` is the name the site's
+ * own components read it by (the hero's negative margin), and the engine's
+ * AppShell lays the sidebar, the table of contents and every heading's scroll
+ * margin out against its header's height, which is the bar's. The engine's
+ * header is 60px (SiteShell); `html:root` outranks the `:root` rule AppShell
+ * writes, as the engine's own banner does.
+ */
+html:root {
+  --vic-bar-height: 48px;
+  --app-shell-header-height: var(--vic-bar-height);
+  --app-shell-header-offset: var(--vic-bar-height);
+}
+
+/*
+ * The engine's header is a full-width strip; Vicenda's bar is an object
+ * hanging from the top edge, narrower than the page (MenuBarHeader). So the
+ * strip paints nothing and takes no pointer events, as the bar's dock always
+ * did: only the bar does, or the strip would swallow clicks across the whole
+ * top of the page, and the hero's ground runs behind it from y=0.
+ */
+header.mantine-AppShell-header {
+  border-bottom: 0;
+  background: none;
+  pointer-events: none;
+}
+
+/*
+ * The docs' headings in the text face, as on the Nextra site: the theme gives
+ * every <Title> the display face (EB Garamond, 400), and Nextra's docs
+ * headings were its own markup, the system face, bold for the h1 and
+ * semibold below, tightly tracked.
+ */
+article[data-docs-article] :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--mantine-font-family);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+article[data-docs-article] h1 {
+  font-weight: 700;
+}
+
+/*
+ * The active sidebar row filled, white on Mantine's blue, as on the Nextra
+ * site (the engine's own is a light tint of the primary colour).
+ */
+nav.mantine-AppShell-navbar .mantine-NavLink-root[data-active] {
+  background-color: var(--mantine-color-blue-6);
+  color: var(--mantine-color-white);
+}
+
+/*
+ * A tinted sidebar icon carries its hue as the SVG's stroke attribute, which
+ * CSS outranks: on the active row it follows the row's white text instead of
+ * sitting, coloured on blue, where nobody can see it. (netfox.app, measured.)
+ */
+nav.mantine-AppShell-navbar .mantine-NavLink-root[data-active] svg {
+  stroke: currentColor;
+}
 
 /* ---- The display face -------------------------------------------------- */
 

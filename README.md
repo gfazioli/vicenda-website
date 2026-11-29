@@ -87,8 +87,9 @@ yarn dev            # http://localhost:3000
 Package manager is **Yarn 4**. If `yarn <cmd>` reports `command not found`, run
 the binary directly: `./node_modules/.bin/next`, `./node_modules/.bin/tsc`.
 
-Built with [Next.js](https://nextjs.org/), [Mantine](https://mantine.dev/) and
-[Nextra](https://nextra.site/).
+Built with [Next.js](https://nextjs.org/) and [Mantine](https://mantine.dev/), on
+the docs engine of the
+[Mantine Next.js docs template](https://github.com/gfazioli/next-app-mantine-docs-template).
 
 ## License
 

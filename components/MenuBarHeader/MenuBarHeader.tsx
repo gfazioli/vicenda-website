@@ -1,21 +1,22 @@
 'use client';
 
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, Fragment, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { setMenu } from 'nextra-theme-docs';
-import { Search } from 'nextra/components';
-import { Tooltip } from '@mantine/core';
+import { Menu, Tooltip } from '@mantine/core';
 import {
   IconBrandDiscordFilled,
   IconCoffee,
+  IconExternalLink,
   IconHeartFilled,
   IconMenu2,
 } from '@tabler/icons-react';
+import { isMenu, type TopNavEntry } from '@/lib/docs/types';
 import { DISCORD_BLURPLE, discordLinkProps } from '../Discord/discord';
 import { COFFEE_INK, COFFEE_URL, SPONSOR_URL, externalLinkProps } from '../Support/support';
 import { Logo } from '../Logo/Logo';
-import { isSamePageHashInMobileNav } from './mobile-nav-hash';
+import { SearchTrigger } from '../shell/SearchTrigger/SearchTrigger';
+import { SidebarToggle, type SidebarToggleProps } from '../shell/SidebarToggle/SidebarToggle';
 import { currentPageMenu, menus, productSections } from './sections';
 import classes from './MenuBarHeader.module.css';
 
@@ -31,11 +32,11 @@ import classes from './MenuBarHeader.module.css';
  * The right side holds the search and three status items. No download is
  * offered anywhere on this site until the next version (owner, 2026-10-29).
  *
- * It REPLACES Nextra's navbar on every page (`app/layout.tsx` passes it into
- * the `navbar` slot, as lancetta.app does), which means two things Nextra's own
- * bar used to carry have to be carried here or they are simply gone: the
- * search, and the hamburger that opens the sidebar on a phone. `setMenu` is the
- * same store Nextra's own button writes, so the sidebar it opens is Nextra's.
+ * It is the docs engine's header (`components/MantineNavBar`, which the
+ * engine's SiteShell draws in its `AppShell.Header`, as on lancetta.app), so it
+ * carries what the engine's own header would: the search, the hamburger that
+ * opens the navigation on a phone, and on docs pages the button that brings a
+ * collapsed sidebar back.
  */
 /**
  * The status items, in the old navbar's order and colours: Discord's own
@@ -74,28 +75,92 @@ const statusItems: {
   },
 ];
 
-export function MenuBarHeader() {
+export interface MenuBarHeaderProps {
+  /** The header links, from `app/_meta.tsx`: the phone's and the tablet's navigation */
+  nav: TopNavEntry[];
+  /** The phone's menu button, which opens the engine's navigation sheet */
+  burgerOpened: boolean;
+  onBurgerClick: () => void;
+  /** The desktop sidebar toggle, on docs routes */
+  sidebar?: SidebarToggleProps;
+}
+
+/**
+ * The navigation between the phone and the bar's own menus (62em to 75em):
+ * the engine's sheet is a phone's only, and above it the sidebar is the
+ * desktop one, so the `app/_meta.tsx` links that Nextra's panel listed there
+ * drop from the same hamburger, as a menu.
+ */
+function TabletNav({ nav }: { nav: TopNavEntry[] }) {
+  return (
+    <Menu position="bottom-end" withinPortal>
+      <Menu.Target>
+        <button
+          type="button"
+          className={classes.burger}
+          data-scope="menu"
+          aria-label="Open the site menu"
+        >
+          <IconMenu2 size={18} />
+        </button>
+      </Menu.Target>
+      <Menu.Dropdown>
+        {nav.map((entry) =>
+          isMenu(entry) ? (
+            <Fragment key={entry.key}>
+              <Menu.Divider />
+              <Menu.Label>{entry.title}</Menu.Label>
+              {entry.items.map((item) => (
+                <NavItem
+                  key={item.key}
+                  title={item.title}
+                  href={item.href}
+                  newWindow={item.newWindow}
+                />
+              ))}
+            </Fragment>
+          ) : (
+            <NavItem
+              key={entry.key}
+              title={entry.title}
+              href={entry.href}
+              newWindow={entry.newWindow}
+            />
+          )
+        )}
+      </Menu.Dropdown>
+    </Menu>
+  );
+}
+
+function NavItem({
+  title,
+  href,
+  newWindow,
+}: {
+  title: React.ReactNode;
+  href: string;
+  newWindow?: boolean;
+}) {
+  return (
+    <Menu.Item
+      component="a"
+      href={href}
+      target={newWindow ? '_blank' : undefined}
+      rel={newWindow ? 'noopener noreferrer' : undefined}
+      rightSection={newWindow ? <IconExternalLink size={12} stroke={1.5} /> : undefined}
+    >
+      {title}
+    </Menu.Item>
+  );
+}
+
+export function MenuBarHeader({ nav, burgerOpened, onBurgerClick, sidebar }: MenuBarHeaderProps) {
   const pathname = usePathname();
   const onHome = pathname === '/';
-  const barRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<string | null>(null);
   const pageMenu = currentPageMenu(pathname);
-
-  /*
-   * Close Nextra's mobile navigation when one of ITS entries points at an
-   * anchor on the page already open: Nextra closes that panel on a route
-   * change, and a hash is not one (see `mobile-nav-hash.ts`). On `document`,
-   * because the panel is Nextra's, rendered outside this component.
-   */
-  useEffect(() => {
-    const onClick = (event: MouseEvent) => {
-      if (isSamePageHashInMobileNav(event.target, window.location.href)) {
-        setMenu(false);
-      }
-    };
-    document.addEventListener('click', onClick);
-    return () => document.removeEventListener('click', onClick);
-  }, []);
 
   /*
    * Which section the reader is in, measured against the bar's own bottom
@@ -134,8 +199,10 @@ export function MenuBarHeader() {
 
   return (
     <div className={classes.dock}>
-      <header ref={barRef} className={`vic-menubar ${classes.bar}`} aria-label="Vicenda">
+      {/* A <div>: the engine's AppShell.Header around it is the page's one banner landmark. */}
+      <div ref={barRef} className={`vic-menubar ${classes.bar}`}>
         <div className={classes.left}>
+          {sidebar && <SidebarToggle {...sidebar} />}
           <Link href="/" className={classes.brand} aria-label="Vicenda, home">
             <Logo size={22} />
           </Link>
@@ -161,7 +228,7 @@ export function MenuBarHeader() {
 
         <div className={classes.status}>
           <div className={classes.search}>
-            <Search />
+            <SearchTrigger />
           </div>
           {statusItems.map(({ label, href, Icon, size, className, style }) => (
             <Tooltip key={label} label={label} withArrow>
@@ -177,20 +244,23 @@ export function MenuBarHeader() {
             </Tooltip>
           ))}
           {/*
-            Nextra's own hamburger lived in the navbar this component replaced.
-            `setMenu` is the store it wrote, so the sidebar that opens is
-            Nextra's own — nothing here duplicates it.
+            The engine's sheet on a phone (it holds the `app/_meta.tsx` links
+            and the docs), the links as a menu up to 75em, where the bar's own
+            menus take over.
           */}
           <button
             type="button"
             className={classes.burger}
-            aria-label="Menu"
-            onClick={() => setMenu((previous) => !previous)}
+            data-scope="sheet"
+            aria-label={burgerOpened ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={burgerOpened}
+            onClick={onBurgerClick}
           >
             <IconMenu2 size={18} />
           </button>
+          <TabletNav nav={nav} />
         </div>
-      </header>
+      </div>
     </div>
   );
 }
