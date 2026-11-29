@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { SkipNavContent } from 'nextra/components';
 import { SoftwareApplicationJsonLd } from '@/components/StructuredData/StructuredData';
 import { Welcome } from '@/components/Welcome/Welcome';
 import config from '@/config';
@@ -35,16 +34,12 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  // In a <main>: the docs pages get one from Nextra, the home page had none,
-  // so its hero, claims and FAQ sat in no landmark at all (2026-09-29 audit).
-  // Nextra's skip link is on every page, its target only in the MDX wrapper.
+  // No <main> of its own: the engine's AppShell.Main is every page's `main`,
+  // and the skip link's target (SiteShell), the home page's included.
   return (
     <>
       <SoftwareApplicationJsonLd />
-      <SkipNavContent />
-      <main>
-        <Welcome />
-      </main>
+      <Welcome />
     </>
   );
 }

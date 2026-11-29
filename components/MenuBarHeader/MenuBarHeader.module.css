@@ -159,16 +159,41 @@
   gap: rem(8px);
 }
 
+/*
+ * The search: the engine's SearchTrigger, which opens the docs' Spotlight,
+ * turned into one of the bar's own items, as on lancetta.app. 30px tall in a
+ * 48px bar; the word and the shortcut from md up, the magnifier alone below.
+ * The word is `c="dimmed"`, an inline colour no rule here outranks, so the bar
+ * redefines what "dimmed" is inside it.
+ */
 .search {
-  --nextra-search-width: 0;
+  --mantine-color-dimmed: rgb(255 255 255 / 60%);
 
   display: flex;
   min-width: 0;
   align-items: center;
   margin-inline-end: rem(4px);
 
-  @media (max-width: 64em) {
-    display: none;
+  & > button {
+    height: rem(30px);
+    border-color: var(--vic-hair-10);
+    border-radius: rem(8px);
+    background-color: rgb(255 255 255 / 5%);
+    color: rgb(255 255 255 / 92%);
+  }
+
+  & > button:hover {
+    border-color: rgb(255 255 255 / 28%);
+  }
+
+  & :global(.mantine-Text-root) {
+    font-size: rem(13px);
+  }
+
+  & :global(.mantine-Kbd-root) {
+    border-color: rgb(255 255 255 / 16%);
+    background-color: rgb(255 255 255 / 8%);
+    color: rgb(255 255 255 / 70%);
   }
 }
 
@@ -226,10 +251,29 @@
   background-color: rgb(255 255 255 / 10%);
 }
 
-@media (max-width: 74.99em) {
-  .burger {
+/* The phone's sheet below md, the links' menu from md to the bar's menus. */
+@media (max-width: 61.99em) {
+  .burger[data-scope='sheet'] {
     display: inline-flex;
   }
+}
+
+@media (min-width: 62em) and (max-width: 74.99em) {
+  .burger[data-scope='menu'] {
+    display: inline-flex;
+  }
+}
+
+/*
+ * The docs engine's button that brings a collapsed sidebar back, at the start
+ * of the bar on docs pages: it takes the bar's colours, as the burger does.
+ */
+.left [data-sidebar-toggle] {
+  color: rgb(255 255 255 / 80%);
+}
+
+.left [data-sidebar-toggle]:hover {
+  background-color: rgb(255 255 255 / 10%);
 }
 
 @media (prefers-reduced-motion: reduce) {

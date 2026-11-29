@@ -13,6 +13,17 @@ The site at vicenda.app: the landing page, the docs and the download for Vicenda
 - A server component may not pass a function (`component={Link}`) to a Mantine client component: it fails at prerender ("element type is invalid"), not at typecheck. Make the component `'use client'`.
 - **`public/robots.txt` is the team-wide file**, generated for all ten Vercel projects and kept in step with the firewall (AI bots ruleset in deny, plus a bypass rule for AI answer engines and Applebot). Change it on every site or on none.
 
+## The docs engine
+
+Since 2026-11-29 the docs run on the engine of `next-app-mantine-docs-template` (`Mantine Extensions/` workspace), not Nextra: `@next/mdx` with the content in `content/` and Nextra's `_meta` format, every piece of the interface a Mantine component. The template's `CLAUDE.md` says how it works. Removing Nextra removed `zod` (its only path) and `nextra-theme-docs`.
+
+- **Copied from the template, byte for byte** (check with `diff -r` against it): `lib/docs/`, `lib/mdx/`, `components/shell/` (all but `DocsFooter`), `components/docs/`, `components/ColorSchemeControl/`, `components/Link/`, `app/docs/[[...slug]]/page.tsx`, `app/not-found.tsx`, `app/api/search/` (`route.server.ts`, `page-url.ts` and its test), and the MDX block of `next.config.mjs`. A fix there goes to the template first, then here and to every other site on it in the same work; never edit them for this site alone.
+- **The site's own**: `mdx-components.tsx` (the engine's elements, plus `Kbd`, `Callout`, `MascotNote` without an import, and `img` = `DocsImage`), the rest of `next.config.mjs`, `components/MantineNavBar/` (the name the shell imports: it draws `MenuBarHeader`), `MantineFooter` under every page, docs included, `config/index.ts` (`docs`, `links`), `app/layout.tsx` (forced dark, no banner), `app/global.css` (the header strip made transparent at the bar's 48px, the docs' headings in the text face, the filled active sidebar row, the anchor offset outside the docs).
+- **The header is the menu bar, not a strip** (as on lancetta.app): `app/global.css` sets AppShell's header to `--vic-bar-height` and takes its background and pointer events away, so the bar hangs from the top edge and the hero's ground runs behind it from y=0. Below 62em its hamburger opens the engine's sheet; from 62em to 75em, where the bar's menus are hidden and the sidebar is the desktop one, it drops the `app/_meta.tsx` links as a menu.
+- **No `<main>` in a page**: the shell's `AppShell.Main` is every page's `main`.
+- **Every Markdown picture is a `/public` path**, imported by the engine's `remark-static-images` and drawn by `DocsImage`: zoomable, with `sizes` for the engine's column (`docsSizes`); the first one on a page is eager and high priority. A layout change in `components/shell` changes that column: update `STRETCHES` with it.
+- **Release notes** are compiled at build time with `marked` (`load-releases.ts`) and join the table of contents through `data-toc-entry`; the hook's runtime fallback loads the compiler only when the build could not reach GitHub.
+
 ## Content Guidelines
 
 - All website content is in **English**.

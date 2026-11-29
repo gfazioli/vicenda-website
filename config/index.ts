@@ -1,3 +1,6 @@
+// The Undolog Discord's invite, read by `community` and by the sidebar's `links`.
+const DISCORD_INVITE = 'https://discord.gg/rdWu5yFCR6';
+
 export default {
   metadata: {
     title: {
@@ -48,11 +51,25 @@ export default {
       canonical: './',
     },
   },
-  nextraLayout: {
-    docsRepositoryBase: 'https://github.com/gfazioli/vicenda-website/tree/main/app/docs/',
+  docs: {
+    // No "Edit this page" link. Nextra drew one from `docsRepositoryBase`,
+    // and it was a 404 on every page (`tree/main/app/docs//content/…`): the
+    // site's feedback goes to feedback@, not to pull requests.
+    editUrlBase: '',
     sidebar: {
       defaultMenuCollapseLevel: 1,
+      // At the foot of the sidebar, as on Nextra; a collapsed sidebar comes back from the header.
+      toggle: 'sidebar' as 'header' | 'sidebar',
     },
+    // The site is dark only (app/layout.tsx): no switch to offer.
+    colorSchemeControl: false as boolean,
+  },
+  // The sidebar's foot: the public website repository (the app's is private)
+  // and the community's Discord.
+  links: {
+    github: 'https://github.com/gfazioli/vicenda-website',
+    discord: DISCORD_INVITE,
+    discordLabel: 'Join us on Discord',
   },
   head: {
     mantine: {
@@ -72,7 +89,7 @@ export default {
     url: 'https://github.com/gfazioli/vicenda-website/releases',
     maxReleases: 10,
     // Releases live on the website repo, which ALSO carries the website's
-    // own releases (the Mantine/Nextra template tags a `v6.x` release when
+    // own releases (the site template tags a `v6.x` release when
     // its packages are bumped). `release.sh` titles every app release
     // `"$APP_NAME $VERSION"` and `APP_NAME="Vicenda"`, so the feed keeps
     // only releases starting with that word and a website-internal entry
@@ -130,7 +147,7 @@ export default {
   // by Vicenda and its sibling apps. The invite never expires. The Undolog
   // Slack it replaces is being retired: link nothing there.
   community: {
-    discord: 'https://discord.gg/rdWu5yFCR6',
+    discord: DISCORD_INVITE,
     // The app version current when the server opened. The home page's "Just
     // opened" badge decays from it (`isRecent`): gone two minor releases on,
     // with no one having to remember it.
