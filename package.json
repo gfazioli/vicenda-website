@@ -29,7 +29,7 @@
   "devDependencies": {
     "@babel/core": "^7.29.17",
     "@storybook/addon-themes": "^10.6.10",
-    "@storybook/nextjs": "^10.6.10",
+    "@storybook/nextjs-vite": "^10.6.10",
     "@storybook/react": "^10.6.10",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.10.0",
@@ -40,7 +40,6 @@
     "@types/node": "^24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "babel-loader": "^10.1.1",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "oxfmt": "^0.81.0",
@@ -55,7 +54,8 @@
     "stylelint-config-standard-scss": "^16.0.0",
     "ts-jest": "^29.4.15",
     "turbopack-inline-svg-loader": "^1.0.3",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "vite": "^8.4.6"
   },
   "name": "mantine-next-nextra-template",
   "packageManager": "yarn@4.19.0",
@@ -86,9 +86,12 @@
     "css-select": "^7.0.0",
     "css-what": "^8.1.0",
     "domutils": "^4.1.0",
+    "glob@npm:^10.4.1": "^15.0.21",
+    "glob@npm:^13.0.6": "^15.0.21",
+    "minimatch@npm:^10.2.2": "^11.0.33",
     "postcss": "^8.5.23",
     "sharp": "^0.35.5",
     "tar": "^8.1.9",
-    "@storybook/builder-webpack5/webpack-dev-middleware": "^7.4.6"
+    "@joshwooding/vite-plugin-react-docgen-typescript/glob": "^15.0.21"
   }
 }
